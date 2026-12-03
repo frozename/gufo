@@ -9,6 +9,15 @@ and `src/families/`). Read them before adding or changing a crate.
   encoders, compilers of user input), for state behind an opaque handle, and
   for the network edge: transport and protocol decoding and encoding. `tokio`
   and `hyper` are accepted for the HTTP server.
+- Exception to the next bullet: a CPU-only hot path that shares no GPU or
+  cache state may move to Rust, with its per-request state staying C++, when
+  an A/B shows no end-to-end loss beyond 5% or 10 ms per request and phase on
+  each affected model. Alternate the old and new builds on a microbenchmark
+  covering every moved entry point and on those models, and report each run
+  in the PR description. A model without available weights leaves its A/B
+  inconclusive, not passed: list it. A microbenchmark-only regression is
+  acceptable when the end-to-end runs stay within that threshold; name its
+  cause and open a follow-up issue.
 - The engine stays C++: HIP and kernels, model runtimes, the cache (including
   durability), the scheduler and the extension API types. HTTP handlers keep
   running in C++ behind the Rust transport. When an extension API type such as
